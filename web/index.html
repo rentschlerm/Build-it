@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buildbook DIY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday maker app: simple, fun, professional
+   IDEA a flat-pack instruction manual that moves: one object, one tool, one action per step
+   PICTURE large animated workshop scene per step (tool cuts, drills, welds, bolts on the object)
+   COLOUR white / near-black ground, safety orange #ff5b14 leading, steel grey and plywood tan as materials
+   TYPE Archivo 800 titles + Archivo text
+   LAYOUT phone: title, scene, text, sticky next button; laptop: scene left, text right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#16171a,#f1f1f2);--mut:light-dark(#62656b,#a3a6ad);--sf:light-dark(#f3f2ef,#1b1c1f);--sf2:light-dark(#e8e6e1,#27292d);--line:light-dark(#e2e0db,#303237);--acc:#ff5b14;--acc-d:light-dark(#c9420a,#ff8a52);--ok:#1fa463;--steel:light-dark(#a9b2bc,#8b95a0);--steel-d:light-dark(#6d7782,#5b646e);--wood:light-dark(#dfa76c,#c99459);--wood-d:light-dark(#b27a42,#986236);--soil:#6a4a33;--leaf:#4ea35b;--blue:#2f80d9;--blue-d:#1d5fa9;--tape:#f5c242;--roof:light-dark(#d8dce1,#4b5159);--wall:light-dark(#eceae5,#222428);--tyre:#2a2b2e;--hi:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.18))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{max-width:1120px;margin:0 auto;min-height:100%;padding:0 max(16px,4vw) 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 4px}
+.logo{font-weight:800;font-size:19px;display:flex;gap:10px;align-items:center;letter-spacing:-.01em}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.025em;margin:20px 0 18px;font-weight:800;text-wrap:balance}
+.search{position:relative}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.search input{width:100%;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:500 16px Archivo,system-ui,sans-serif;padding:0 16px 0 46px;outline:none;transition:border-color .2s,background .2s}
+.search input:focus{border-color:var(--acc);background:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:42px;padding:0 17px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cont{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-align:left}
+.cont .mini{width:64px;height:44px;flex:none;background:color-mix(in srgb,var(--bg) 12%,transparent);border-radius:10px}
+.cont .mini svg{width:100%;height:100%}
+.cont b{display:block;font-size:16px}.cont small{opacity:.75;font-size:14px}
+.cont .arr{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:16px}
+.card{display:block;width:100%;background:var(--sf);border-radius:22px;overflow:hidden;cursor:pointer;text-align:left;border:0;padding:0;transition:transform .3s cubic-bezier(.2,.8,.2,1);animation:up .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*55ms)}
+.card:hover{transform:translateY(-4px)}.card:active{transform:scale(.98)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.th{aspect-ratio:16/10;background:var(--sf2)}.th svg{width:100%;height:100%;display:block}
+.cb{padding:12px 16px 16px}.cb h3{margin:0 0 6px;font-size:18px;line-height:1.2}
+.meta{color:var(--mut);font-size:14px;display:flex;gap:4px 12px;flex-wrap:wrap}.meta span{white-space:nowrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg)}
+.badge.w{background:var(--acc);color:#fff}
+.empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:22px}
+</style>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:12px 0}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
+.bt{display:flex;flex-direction:column;line-height:1.25}.bt small{color:var(--mut);font-size:14px}
+.ov{display:grid;gap:20px}
+@media(min-width:900px){.ov{grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}.ov .hero{position:sticky;top:76px}}
+.hero{background:var(--sf);border-radius:26px;aspect-ratio:16/11;width:100%;overflow:hidden}.hero svg{width:100%;height:100%;display:block}
+.pt{margin:0 0 8px}
+.lead{font-size:17px;color:var(--mut);margin:0 0 18px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--sf);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat span{font-size:13px;color:var(--mut)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.go{width:100%;height:58px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;cursor:pointer;margin:18px 0 4px;transition:transform .15s,filter .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}
+h2{font-size:20px;margin:26px 0 4px;letter-spacing:-.01em}
+.list{list-style:none;padding:0;margin:0}
+.ck{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.box svg{transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.ck.on .box{background:var(--ok);border-color:var(--ok)}.ck.on .box svg{transform:scale(1)}
+.ck.on .lbl{color:var(--mut);text-decoration:line-through}
+.cnt{font-size:14px;color:var(--mut);font-weight:500;margin-left:6px}
+.pre li{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.n{width:28px;height:28px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.pre .an{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+</style>
+<style>
+.pl{display:flex;flex-direction:column;min-height:100svh}
+.prog{display:flex;gap:4px;margin:2px 0 16px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--sf2);overflow:hidden;position:relative}
+.prog i.d{background:var(--acc)}
+.prog i.c::after{content:"";position:absolute;inset:0;background:var(--acc);transform-origin:left;animation:fx .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fx{from{transform:scaleX(0)}}
+.sc{display:grid;gap:20px}
+@media(min-width:900px){.sc{grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;flex:1}}
+.stage{background:var(--sf);border-radius:26px;aspect-ratio:16/11;position:relative;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block}
+.tag{position:absolute;left:14px;top:14px;background:var(--bg);border-radius:999px;padding:6px 13px 6px 11px;font-weight:700;font-size:14px;display:flex;gap:7px;align-items:center}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.5}}
+.txt h2{font-size:clamp(26px,4vw,36px);line-height:1.08;margin:0 0 10px;letter-spacing:-.025em;text-wrap:balance}
+.txt p{font-size:17px;margin:0 0 14px;max-width:60ch}
+.tip{background:color-mix(in srgb,var(--acc) 11%,var(--bg));border-radius:16px;padding:12px 14px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.tip svg{flex:none;margin-top:2px;color:var(--acc)}
+.tip b{color:var(--acc-d)}
+.enter{animation:en .5s cubic-bezier(.2,.8,.2,1) both}
+.txt.enter{animation-delay:.07s}
+@keyframes en{from{opacity:0;transform:translateX(var(--dir,24px))}}
+.nav{display:flex;gap:10px;margin-top:auto;padding:18px 0 max(16px,env(safe-area-inset-bottom));position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18px)}
+.nav button{height:58px;border-radius:18px;font-weight:700;font-size:17px;cursor:pointer;transition:transform .15s,opacity .2s}
+.nav button:active{transform:scale(.97)}
+.prev{width:58px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.prev:disabled{opacity:.35;cursor:default}
+.next{flex:1;border:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px}
+.next.fin{background:var(--ok);color:#fff}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin:-6px 0 0}
+</style>
+<style>
+.done{text-align:center;padding:24px 0 40px;display:flex;flex-direction:column;align-items:center}
+.done .hero{max-width:560px;margin:8px auto 20px}
+.done h1{margin:4px 0 10px}
+.done p{color:var(--mut);font-size:17px;max-width:44ch;margin:0 auto 22px}
+.done .go{max-width:420px}
+.ghost{width:100%;max-width:420px;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;cursor:pointer;margin-top:8px}
+.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:20;animation:cf 2.6s cubic-bezier(.3,.6,.6,1) forwards}
+#upd{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(440px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;animation:up .4s cubic-bezier(.2,.8,.2,1)}
+#upd span{flex:1}
+#upd button{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+@keyframes cf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+</style>
+
+<div id="app"><p style="padding:40px 0;color:#888">Loading workshop…</p></div>
+
+<script>
+{
+const app=document.getElementById('app');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={t:{},pos:{},done:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('buildbook')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('buildbook',JSON.stringify(S))}catch(e){}};
+
+/* --- SMIL helpers --- */
+const kt=n=>Array.from({length:n},(_,i)=>(i/(n-1)).toFixed(3)).join(';');
+const ez=n=>Array(n-1).fill('.45 0 .55 1').join(';');
+const AT=(type,v,d,b=0,lin)=>{const n=v.split(';').length;return `<animateTransform attributeName="transform" type="${type}" values="${v}" dur="${d}s" begin="${b}s" repeatCount="indefinite" additive="sum" ${lin?'':`calcMode="spline" keyTimes="${kt(n)}" keySplines="${ez(n)}"`}/>`};
+const AN=(at,v,d,b=0)=>`<animate attributeName="${at}" values="${v}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>`;
+const hex=r=>Array.from({length:6},(_,i)=>{const a=Math.PI/3*i;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ');
+const mesh=(x1,y1,x2,y2,s,c)=>{let d='';for(let x=x1+s;x<x2;x+=s)d+=`M${x} ${y1}V${y2}`;for(let y=y1+s;y<y2;y+=s)d+=`M${x1} ${y}H${x2}`;return `<path d="${d}" stroke="${c}" stroke-width="1.3" opacity=".7" fill="none"/>`};
+
+/* --- objects --- */
+const drumS=`<rect x="114" y="50" width="92" height="144" rx="7" fill="var(--steel)"/><rect x="178" y="50" width="28" height="144" rx="7" fill="var(--steel-d)" opacity=".55"/><rect x="121" y="58" width="10" height="130" rx="5" fill="var(--hi)"/><rect x="110" y="94" width="100" height="7" rx="3.5" fill="var(--steel-d)"/><rect x="110" y="142" width="100" height="7" rx="3.5" fill="var(--steel-d)"/><ellipse cx="160" cy="50" rx="46" ry="9" fill="var(--steel-d)"/><ellipse cx="160" cy="49" rx="40" ry="6" fill="var(--steel)"/><circle cx="178" cy="49" r="4" fill="var(--steel-d)"/>`;
+const drumSideS=`<rect x="52" y="96" width="216" height="96" rx="16" fill="var(--steel)"/><rect x="52" y="160" width="216" height="32" rx="16" fill="var(--steel-d)" opacity=".55"/><rect x="66" y="102" width="190" height="8" rx="4" fill="var(--hi)"/><rect x="116" y="92" width="8" height="104" rx="4" fill="var(--steel-d)"/><rect x="196" y="92" width="8" height="104" rx="4" fill="var(--steel-d)"/><ellipse cx="56" cy="144" rx="9" ry="48" fill="var(--steel-d)"/>`;
+const grillS=`<g stroke="var(--steel-d)" stroke-width="7" stroke-linecap="round"><path d="M98 150 80 196M98 150 120 196M222 150 200 196M222 150 242 196M88 176H112M210 176H232"/></g><g transform="rotate(-26 70 118)"><path d="M68 118V104Q68 76 100 76H220Q252 76 252 104V118Z" fill="var(--steel)"/><path d="M76 112V104Q76 84 100 84H220Q244 84 244 104V112Z" fill="var(--steel-d)" opacity=".6"/><rect x="146" y="66" width="28" height="9" rx="4" fill="var(--ink)"/></g><circle cx="70" cy="118" r="4" fill="var(--ink)"/><path d="M68 118H252V136Q252 170 220 170H100Q68 170 68 136Z" fill="var(--steel)"/><path d="M68 146Q72 170 100 170H220Q248 170 252 146Z" fill="var(--steel-d)" opacity=".55"/><rect x="74" y="122" width="172" height="5" rx="2" fill="var(--hi)"/><rect x="72" y="113" width="176" height="5" rx="2" fill="var(--ink)" opacity=".75"/><g fill="var(--acc)"><circle cx="110" cy="110" r="5"/><circle cx="140" cy="108" r="6"/><circle cx="176" cy="110" r="5"/><circle cx="206" cy="109" r="6"/></g><circle cx="236" cy="150" r="5" fill="var(--steel-d)"/>`;
+const frameS=(c,sw)=>`<g fill="none" stroke="${c}" stroke-width="${sw}"><rect x="80" y="66" width="160" height="128"/><path d="M160 66V194M80 130H240"/></g><path d="M78 62H242" stroke="var(--hi)" stroke-width="2"/>`;
+const kennelS=c=>{let r='';for(let i=1;i<12;i++)r+=`M${60+i*14} 84L${106+i*14} 62`;return `<path d="M226 86L266 68V178L226 194Z" fill="${c}" opacity=".25"/>${mesh(70,86,226,194,12,'var(--steel-d)')}<path d="M226 86L266 68V178L226 194" fill="none" stroke="${c}" stroke-width="5"/><rect x="70" y="86" width="156" height="108" fill="none" stroke="${c}" stroke-width="6"/><rect x="96" y="112" width="58" height="82" fill="none" stroke="var(--acc)" stroke-width="4"/><rect x="146" y="146" width="12" height="6" rx="2" fill="var(--acc)"/><path d="M58 86L226 86L274 62L106 62Z" fill="var(--roof)"/><path d="${r}" stroke="var(--steel-d)" stroke-width="1.2" opacity=".5"/><path d="M58 86H226L274 62" stroke="var(--steel-d)" stroke-width="3" fill="none"/>`};
+const plankS=`<rect x="44" y="128" width="232" height="30" rx="3" fill="var(--wood)"/><rect x="44" y="150" width="232" height="8" rx="3" fill="var(--wood-d)"/><rect x="44" y="128" width="232" height="5" fill="var(--hi)"/><path d="M70 140C110 136 150 146 200 140S250 138 262 142M90 147C130 144 170 150 230 146" stroke="var(--wood-d)" stroke-width="1.5" fill="none" opacity=".6"/>`;
+const deckS=`<path d="M70 150L150 182V190L70 158Z" fill="var(--wood-d)"/><path d="M150 182L270 150V158L150 190Z" fill="var(--wood-d)" opacity=".75"/><path d="M70 150L190 118L270 150L150 182Z" fill="var(--wood)"/><path d="M80 149L190 121" stroke="var(--hi)" stroke-width="3"/>`;
+const mowerS=`<circle cx="196" cy="124" r="12" fill="var(--tyre)"/><path d="M110 146L54 52" stroke="var(--steel)" stroke-width="7" stroke-linecap="round"/><path d="M42 58L64 44" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>${deckS}<path d="M70 158L150 190L270 158" stroke="var(--ink)" stroke-width="3" fill="none" opacity=".7"/><circle cx="82" cy="164" r="13" fill="var(--tyre)"/><circle cx="82" cy="164" r="5" fill="var(--steel)"/><circle cx="258" cy="164" r="13" fill="var(--tyre)"/><circle cx="258" cy="164" r="5" fill="var(--steel)"/><circle cx="150" cy="196" r="13" fill="var(--tyre)"/><circle cx="150" cy="196" r="5" fill="var(--steel)"/><path d="M200 128L250 64" stroke="var(--steel-d)" stroke-width="6" stroke-linecap="round"/><path d="M238 58L264 72" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><rect x="158" y="118" width="48" height="28" rx="9" fill="var(--acc)"/><rect x="164" y="121" width="30" height="5" rx="2.5" fill="var(--hi)"/><rect x="168" y="111" width="20" height="8" rx="3" fill="var(--ink)"/>`;
+let sprouts='';[96,136,176,216].forEach(x=>sprouts+=`<path d="M${x} 112v-12" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x-6}" cy="98" rx="7" ry="3.5" fill="var(--leaf)" transform="rotate(-30 ${x-6} 98)"/><ellipse cx="${x+6}" cy="96" rx="7" ry="3.5" fill="var(--leaf)" transform="rotate(30 ${x+6} 96)"/>`);
+const bedS=`<path d="M60 120L100 102H270L230 120Z" fill="var(--soil)"/>${sprouts}<rect x="60" y="120" width="170" height="70" fill="var(--wood)"/><path d="M60 143H230M60 166H230" stroke="var(--wood-d)" stroke-width="2"/><path d="M230 120L270 102V172L230 190Z" fill="var(--wood-d)"/><rect x="60" y="120" width="170" height="5" fill="var(--hi)"/><rect x="60" y="120" width="10" height="70" fill="var(--wood-d)" opacity=".5"/>`;
+const benchS=`<rect x="74" y="70" width="12" height="124" fill="var(--wood-d)"/><rect x="234" y="70" width="12" height="124" fill="var(--wood-d)"/><rect x="60" y="72" width="200" height="16" rx="2" fill="var(--wood)"/><rect x="60" y="94" width="200" height="16" rx="2" fill="var(--wood)"/><rect x="60" y="72" width="200" height="4" fill="var(--hi)"/><rect x="52" y="124" width="216" height="18" rx="2" fill="var(--wood)"/><rect x="52" y="124" width="216" height="5" fill="var(--hi)"/><rect x="60" y="142" width="200" height="7" fill="var(--wood-d)"/><path d="M100 82H130M170 104H210M90 134H150" stroke="var(--wood-d)" stroke-width="1.5" opacity=".6"/>`;
+const wallS=`<rect width="320" height="220" fill="var(--wall)"/><path d="M0 196H320" stroke="var(--line)" stroke-width="2"/>`;
+const shelfS=wallS+`<rect x="92" y="128" width="144" height="8" fill="#000" opacity=".07"/><rect x="104" y="72" width="12" height="40" rx="2" fill="var(--acc)"/><rect x="118" y="78" width="10" height="34" rx="2" fill="var(--steel-d)"/><rect x="130" y="68" width="13" height="44" rx="2" fill="var(--blue)"/><path d="M190 90H214L210 112H194Z" fill="var(--wood-d)"/><ellipse cx="196" cy="84" rx="9" ry="5" fill="var(--leaf)" transform="rotate(-30 196 84)"/><ellipse cx="208" cy="82" rx="9" ry="5" fill="var(--leaf)" transform="rotate(30 208 82)"/><rect x="84" y="112" width="152" height="16" rx="2" fill="var(--wood)"/><rect x="84" y="112" width="152" height="4" fill="var(--hi)"/>`;
+let slats='';for(let y=104;y<190;y+=18)slats+=`<rect x="66" y="${y}" width="188" height="12" fill="var(--wood)"/><rect x="66" y="${y}" width="188" height="3" fill="var(--hi)"/>`;
+const compostS=`<rect x="74" y="88" width="172" height="20" fill="var(--wood-d)"/><path d="M76 106Q120 60 170 74T244 106Z" fill="var(--leaf)"/><circle cx="120" cy="88" r="6" fill="var(--soil)"/><circle cx="196" cy="86" r="5" fill="var(--acc)" opacity=".7"/>${slats}<rect x="66" y="96" width="10" height="98" fill="var(--wood-d)"/><rect x="244" y="96" width="10" height="98" fill="var(--wood-d)"/><rect x="155" y="96" width="10" height="98" fill="var(--wood-d)"/>`;
+const barrelS=`<rect x="152" y="0" width="16" height="46" fill="var(--steel)"/><rect x="152" y="0" width="5" height="46" fill="var(--hi)"/><rect x="114" y="60" width="92" height="134" rx="10" fill="var(--blue)"/><rect x="178" y="60" width="28" height="134" rx="10" fill="var(--blue-d)" opacity=".6"/><rect x="122" y="68" width="10" height="118" rx="5" fill="var(--hi)"/><rect x="110" y="96" width="100" height="6" rx="3" fill="var(--blue-d)"/><rect x="110" y="150" width="100" height="6" rx="3" fill="var(--blue-d)"/><ellipse cx="160" cy="60" rx="46" ry="8" fill="var(--blue-d)"/><ellipse cx="160" cy="59" rx="16" ry="3.5" fill="var(--steel-d)"/><rect x="200" y="170" width="20" height="7" rx="2" fill="var(--steel-d)"/><rect x="214" y="170" width="6" height="15" rx="2" fill="var(--steel-d)"/><rect x="201" y="163" width="9" height="7" rx="2" fill="var(--acc)"/>`;
+const palletS=`<rect x="56" y="124" width="208" height="14" fill="var(--wood)"/><rect x="56" y="124" width="208" height="4" fill="var(--hi)"/><path d="M90 124v14M124 124v14M158 124v14M192 124v14M226 124v14" stroke="var(--wood-d)" stroke-width="2"/><rect x="62" y="138" width="26" height="34" fill="var(--wood-d)"/><rect x="147" y="138" width="26" height="34" fill="var(--wood-d)"/><rect x="232" y="138" width="26" height="34" fill="var(--wood-d)"/><rect x="56" y="172" width="208" height="14" fill="var(--wood)"/><path d="M110 131H140M180 179H220" stroke="var(--wood-d)" stroke-width="1.5" opacity=".6"/>`;
+
+const O={
+drum:{s:drumS,p:[160,120],w:[118,202,74],m:'metal'},
+drumSide:{s:drumSideS,p:[160,114],w:[72,248,104],m:'metal'},
+grill:{s:grillS,p:[160,104],w:[80,240,118],m:'metal'},
+frame:{s:frameS('var(--steel)',8),p:[160,130],w:[84,236,66],m:'metal'},
+mesh:{s:frameS('var(--steel)',8)+mesh(84,70,236,190,12,'var(--steel-d)'),p:[160,130],w:[84,236,130],m:'metal'},
+kennel:{s:kennelS('var(--steel)'),p:[125,150],w:[72,224,86],d:[96,112,58,82],m:'metal'},
+plank:{s:plankS,p:[160,128],w:[50,270,128],m:'wood'},
+wframe:{s:frameS('var(--wood)',10),p:[160,130],w:[84,236,66],m:'wood'},
+wkennel:{s:kennelS('var(--wood)'),p:[125,150],w:[72,224,86],d:[96,112,58,82],m:'wood'},
+deck:{s:deckS,p:[172,150],w:[96,244,150],m:'wood'},
+mower:{s:mowerS,p:[182,118],w:[96,244,150],m:'metal'},
+bed:{s:bedS,p:[150,136],w:[66,224,120],m:'wood'},
+bench:{s:benchS,p:[160,124],w:[60,260,124],m:'wood'},
+wall:{s:wallS,p:[160,112],w:[84,236,112],m:'wall'},
+shelf:{s:shelfS,p:[160,112],w:[84,236,112],m:'wood'},
+compost:{s:compostS,p:[160,104],w:[70,250,104],m:'wood',d:[66,96,188,98],fc:'var(--leaf)'},
+barrel:{s:barrelS,p:[160,124],w:[118,202,60],m:'plastic'},
+pallet:{s:palletS,p:[160,124],w:[56,264,124],m:'wood'}
+};
+
+/* --- tool actions --- */
+const spk=(wd,n=6)=>{const e=[[-26,6],[-22,16],[-14,22],[-28,-4],[-18,10],[-8,24],[10,20],[20,8]];let s='';for(let i=0;i<n;i++)s+=`<path d="M0 2L${e[i][0]} ${e[i][1]}" stroke="${wd?'var(--wood-d)':'#ffb020'}" stroke-width="${wd?3.5:2.2}" stroke-linecap="round" opacity="0">${AN('opacity','0;1;0',.45,-i*.075)}</path>`;return s};
+const A={
+measure:o=>{const[a,b,y]=o.w,L=b-a;let tk='';for(let x=10;x<L;x+=10)tk+=`M${x} 0v${x%50?3:6}`;return `<g transform="translate(${a} ${y-18})"><g>${AT('scale','.001 1;1 1;1 1;.001 1',3.2)}<rect width="${L}" height="10" rx="1" fill="var(--tape)"/><path d="${tk}" stroke="var(--ink)" stroke-width="1" opacity=".6"/></g><rect x="-32" y="-10" width="32" height="30" rx="9" fill="var(--acc)"/><circle cx="-16" cy="5" r="6" fill="var(--bg)"/></g><path d="M${b-2} ${y-30}v24" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" opacity="0">${AN('opacity','0;0;1;1;0',3.2)}</path><path d="M${a} ${y-30}v24" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/>`},
+cut:o=>{const[a,b,y]=o.w,L=b-a;return `<path d="M${a} ${y}H${b}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/><g transform="translate(${a} ${y})">${AT('translate',`0 0;${L} 0;0 0`,3.4)}${spk(o.m==='wood')}<circle cy="-4" r="15" fill="var(--steel-d)"/><g transform="translate(0 -4)"><path d="M-12 0H12" stroke="var(--bg)" stroke-width="2">${AT('rotate','0;360',.35,0,1)}</path></g><path d="M-17 -6A17 17 0 0 1 17 -6" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="-8" y="-34" width="44" height="18" rx="8" fill="var(--acc)"/><rect x="-4" y="-31" width="30" height="4" rx="2" fill="var(--hi)"/><rect x="30" y="-32" width="36" height="13" rx="6" fill="var(--ink)"/><rect x="-20" y="-46" width="11" height="24" rx="5" fill="var(--ink)"/></g>`},
+drill:o=>{const[x,y]=o.p;return `<circle cx="${x}" cy="${y}" r="0" fill="var(--ink)">${AN('r','0;0;5;5',1.8)}</circle><g transform="translate(${x} ${y})">${AT('translate','0 -18;0 -2;0 -2;0 -18',1.8)}<circle cx="-8" cy="0" r="2" fill="var(--wood-d)" opacity="0">${AN('opacity','0;0;1;0',1.8)}</circle><circle cx="9" cy="-2" r="2" fill="var(--wood-d)" opacity="0">${AN('opacity','0;0;1;0',1.8,-.2)}</circle><path d="M-2 -26h4v24h-4z" fill="var(--steel-d)"/><rect x="-8" y="-39" width="16" height="14" rx="3" fill="var(--ink)"/><rect x="-6" y="-36" width="3" height="8" fill="var(--bg)">${AT('translate','0 0;9 0;0 0',.22,0,1)}</rect><rect x="-13" y="-84" width="26" height="47" rx="10" fill="var(--acc)"/><rect x="-7" y="-78" width="5" height="34" rx="2.5" fill="var(--hi)"/><rect x="10" y="-76" width="36" height="15" rx="7" fill="var(--acc-d)"/></g>`},
+weld:o=>{const[a,b,y]=o.w,L=b-a;return `<path d="M${a} ${y}H${b}" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100">${AN('stroke-dashoffset','100;0;0',3.6)}</path><g transform="translate(${a} ${y})">${AT('translate',`0 0;${L} 0;${L} 0`,3.6,0,1)}<circle r="16" fill="var(--tape)" opacity=".35">${AN('r','11;19;11',.3)}</circle><circle r="6" fill="#fff">${AN('r','4;7;4',.2)}</circle>${spk(false,8)}<path d="M4 -6L26 -46" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M24 -42L44 -74" stroke="var(--acc)" stroke-width="12" stroke-linecap="round"/></g>`},
+bolt:o=>{const[x,y]=o.p;return `<g transform="translate(${x} ${y})"><path d="M-30 -30A42 42 0 0 1 30 -30" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6">${AN('stroke-dashoffset','0;-22',.8)}</path><path d="M30 -30l-9 -1M30 -30l1 -9" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><g>${AT('rotate','10;-60;10',1.8)}<rect x="8" y="-6" width="66" height="12" rx="6" fill="var(--ink)"/><circle r="13" fill="none" stroke="var(--ink)" stroke-width="8"/></g><polygon points="${hex(7)}" fill="var(--steel-d)"/></g>`},
+screw:o=>{const[x,y]=o.p;return `<circle cx="${x}" cy="${y}" r="6" fill="var(--steel-d)"/><g transform="translate(${x} ${y})">${AT('translate','0 -12;0 0;0 -12',1)}<ellipse cy="-24" rx="17" ry="5" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5">${AN('stroke-dashoffset','0;-22',.5)}</ellipse><rect x="-2.5" y="-44" width="5" height="40" fill="var(--steel-d)"/><rect x="-11" y="-86" width="22" height="44" rx="9" fill="var(--acc)"/><rect x="-5" y="-80" width="4" height="34" rx="2" fill="var(--hi)"/></g>`},
+sand:o=>{const[a,b,y]=o.w,L=b-a-60,c=o.m==='wood'?'var(--wood-d)':'var(--steel-d)';let d='';for(let i=0;i<4;i++)d+=`<circle cx="${i%2?24:-24}" cy="-4" r="${2+i%2}" fill="${c}" opacity="0">${AT('translate',`0 0;${i%2?6:-6} -20`,.9,-i*.22,1)}${AN('opacity','0;.8;0',.9,-i*.22)}</circle>`;return `<g transform="translate(${a+30} ${y})">${AT('translate',`0 0;${L} 0;0 0`,1.4)}${d}<rect x="-26" y="-24" width="52" height="20" rx="6" fill="var(--acc)"/><rect x="-22" y="-21" width="30" height="4" rx="2" fill="var(--hi)"/><rect x="-26" y="-6" width="52" height="5" fill="var(--tape)"/><rect x="-16" y="-34" width="32" height="12" rx="6" fill="var(--ink)"/></g>`},
+paint:o=>{const[a,b,y]=o.w,L=b-a,c=o.m==='wood'?'var(--wood-d)':'var(--ink)';return `<path d="M${a} ${y+8}H${b}" stroke="${c}" stroke-width="14" stroke-linecap="round" opacity=".55" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100">${AN('stroke-dashoffset','100;0;0',3)}</path><g transform="translate(${a} ${y+8})">${AT('translate',`0 0;${L} 0;${L} 0`,3,0,1)}<g>${AT('rotate','-8;8;-8',.5)}<rect x="-14" y="-12" width="28" height="12" rx="2" fill="${c}"/><rect x="-12" y="-21" width="24" height="10" fill="var(--steel)"/><rect x="-5" y="-62" width="10" height="43" rx="5" fill="var(--acc)"/></g></g>`},
+clean:o=>{const[x,y]=o.p;let bb='';for(let i=0;i<5;i++)bb+=`<circle cx="${x-30+i*15}" cy="${y-6}" r="${4+i%3}" fill="none" stroke="var(--blue)" stroke-width="2" opacity="0">${AT('translate','0 0;0 -44',1.6,-i*.32,1)}${AN('opacity','0;1;0',1.6,-i*.32)}</circle>`;return `${bb}<g transform="translate(${x} ${y})"><g><animateMotion dur="1.4s" repeatCount="indefinite" path="M0 0a24 12 0 1 0 1 0"/><rect x="-22" y="-13" width="44" height="26" rx="8" fill="var(--tape)"/><rect x="-22" y="-13" width="44" height="9" rx="4" fill="var(--leaf)"/></g></g>`},
+assemble:o=>{const[a,b,y]=o.w;const ar=x=>`<g transform="translate(${x} ${y-44})">${AT('translate','0 -6;0 4;0 -6',1)}<path d="M-9 -6L0 4L9 -6" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;return ar(a+24)+ar(b-24)},
+fire:o=>{const[x,y]=o.p;let f='';[-44,0,44].forEach((dx,i)=>{f+=`<g transform="translate(${x+dx} ${y+6})"><g>${AT('scale','1 1;1.12 1.3;.95 .9;1 1',.8,-i*.25)}<path d="M0 0C-15 -8 -13 -30 0 -50C13 -30 15 -8 0 0Z" fill="var(--acc)"/><path d="M0 0C-7 -5 -6 -18 0 -28C6 -18 7 -5 0 0Z" fill="var(--tape)"/></g></g>`;f+=`<circle cx="${x+dx}" cy="${y-50}" r="9" fill="var(--steel)" opacity="0">${AT('translate','0 0;6 -40',2,-i*.6,1)}${AN('opacity','0;.5;0',2,-i*.6)}</circle>`});return f},
+check:()=>`<g transform="translate(266 50)"><g>${AT('scale','.01 .01;1.15 1.15;1 1;1 1;1 1',2.6)}<circle r="22" fill="var(--ok)"/><path d="M-10 0L-3 8L11 -8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g fill="var(--tape)"><circle cx="232" cy="34" r="3">${AN('r','0;3;0',1.3)}</circle><circle cx="296" cy="80" r="3">${AN('r','0;3;0',1.3,-.6)}</circle></g>`,
+hinge:o=>{const[x,y,w,h]=o.d||[o.p[0]-28,o.p[1]-40,56,80];return `<g transform="translate(${x} ${y})"><g>${AT('scale','1 1;.18 1;.18 1;1 1',2.6)}<rect width="${w}" height="${h}" fill="var(--acc)" fill-opacity=".28" stroke="var(--acc)" stroke-width="4"/><rect x="${w-12}" y="${h/2-3}" width="10" height="6" rx="2" fill="var(--acc)"/></g><rect x="-4" y="10" width="8" height="14" rx="2" fill="var(--ink)"/><rect x="-4" y="${h-24}" width="8" height="14" rx="2" fill="var(--ink)"/></g>`},
+dig:o=>{const[x,y]=o.p;let s='';for(let i=0;i<4;i++)s+=`<circle cx="${x-40}" cy="${y+40}" r="${4+i%2*2}" fill="var(--soil)" opacity="0">${AT('translate',`0 0;${-20-i*8} -30;${-30-i*10} 0`,1.4,-i*.12,1)}${AN('opacity','0;1;0',1.4,-i*.12)}</circle>`;return `${s}<g transform="translate(${x-40} ${y+44})"><g>${AT('rotate','0;-28;0',1.4)}<path d="M-11 0H11L9 18Q0 27 -9 18Z" fill="var(--steel-d)"/><path d="M0 0L30 -72" stroke="var(--wood-d)" stroke-width="6" stroke-linecap="round"/><path d="M22 -76H40" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/></g></g>`},
+fill:o=>{const[x,y]=o.p,c=o.fc||'var(--soil)';let s='';for(let i=0;i<9;i++)s+=`<circle cx="${x-6+(i%3-1)*9}" cy="${y-62}" r="${3+i%2}" fill="${c}" opacity="0">${AT('translate','0 0;0 52',.9,-i*.1,1)}${AN('opacity','1;1;0',.9,-i*.1)}</circle>`;return `${s}<g transform="translate(${x-62} ${y-96}) rotate(28)"><rect width="56" height="38" rx="8" fill="var(--steel)"/><rect x="4" y="4" width="48" height="8" rx="4" fill="var(--hi)"/><path d="M50 8L64 14V30L50 34" fill="var(--steel-d)"/></g>`},
+water:o=>{const[x,y]=o.p;let s='';for(let i=0;i<6;i++)s+=`<path d="M${x-14+(i%3)*14} ${y-60}c-4 6 -5 9 -5 11a5 5 0 0 0 10 0c0 -2 -1 -5 -5 -11z" fill="var(--blue)" opacity="0">${AT('translate','0 0;0 46',.9,-i*.15,1)}${AN('opacity','0;1;1;0',.9,-i*.15)}</path>`;return s}
+};
+const L={check:'Check',clean:'Clean',measure:'Measure & mark',cut:'Cut',drill:'Drill',bolt:'Bolt',screw:'Fasten',weld:'Weld',sand:'Smooth',paint:'Finish',assemble:'Assemble',fire:'Burn-in',hinge:'Hang door',dig:'Prep ground',fill:'Fill',water:'Water'};
+
+const scene=(ok,act)=>{const o=O[ok];let body=o.s;
+if(act==='assemble')body=`<g>${AT('translate','0 -26;0 0;0 0;0 0',2.6)}${AN('opacity','0;1;1;1',2.6)}${o.s}</g>`;
+if(act==='float')body=`<g>${AT('translate','0 0;0 -5;0 0',4)}${o.s}</g>`;
+return `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="160" cy="200" rx="118" ry="7" fill="var(--ink)" opacity=".08"/>${body}${act&&A[act]?A[act](o):''}</svg>`};
+
+/* --- projects --- */
+const P=[
+{id:'drum-grill',n:'Drum BBQ grill',cat:['Metal'],weld:false,diff:'Medium',time:'1 day',cost:'₱2,500–4,000',o:'grill',b:'Turn a 200-litre steel drum into a hinged charcoal grill. It all bolts together, so no welder needed.',
+tools:['Angle grinder with cutting and flap discs','Drill with HSS metal bits','Tape measure and marker','Wrench and screwdriver set','Gloves, goggles and ear protection'],
+mats:['200 L steel drum (food-grade history only)','2 steel hinges with bolts, nuts and washers','2 heat-proof handles','Steel stand, or angle bar for 4 legs','Cooking grate cut to fit','Expanded metal sheet for the charcoal bed','High-heat (BBQ) spray paint'],
+steps:[
+['check','drum','Pick a safe drum','Use a drum that only ever held food-grade or water-based contents. Check the label or ask the seller.','Never cut a drum that held fuel, solvent or chemicals. Leftover vapour can explode when the grinder sparks.'],
+['clean','drum','Wash it out','Open both bungs, scrub the inside with degreaser and hot water, rinse twice, then leave it in the sun until bone dry.'],
+['measure','drumSide','Mark the lid','Lay the drum on its side. Mark a rectangle across the top third, keeping about 5 cm of solid metal inside each end ring for strength.'],
+['cut','drumSide','Cut the lid','Cut the two long sides first, then the short ends. Keep the piece: it becomes your lid.','Keep the grinder guard on and nobody standing in the spark line.'],
+['sand','drumSide','Smooth the edges','Run a flap disc along every cut edge until no burrs are left to catch your hands.'],
+['bolt','drumSide','Fit hinges and handle','Drill and bolt two hinges along one long edge so the lid swings back. Bolt a handle to the middle of the lid, washers on the inside.'],
+['drill','drumSide','Drill air vents','Drill 4 to 6 holes of about 25 mm low on one end and the same high on the other. Air comes in low and smoke leaves high.'],
+['bolt','grill','Mount it on legs','Bolt the drum onto a stand made from angle bar or an old table frame. A cooking height of about 90 cm is comfortable.'],
+['assemble','grill','Drop in the grates','Rest the expanded metal about 10 cm off the bottom for charcoal. Set the cooking grate a few centimetres below the lid edge on bolts or small brackets.'],
+['fire','grill','Burn it in','Light a hot fire and let it burn for about an hour with the lid open to cook off any coatings. Let it cool fully.','Do this outdoors, away from walls and roofs, with water nearby.'],
+['paint','grill','Paint the outside','Wire-brush loose spots, then spray two light coats of high-heat paint on the outside only. Never paint the inside.'],
+['check','grill','Ready to grill','Do a first cook with plain charcoal. Check that the lid swings freely and the legs sit level.']]},
+{id:'kennel-weld',n:'Dog kennel, welded',cat:['Metal','Pets'],weld:true,diff:'Hard',time:'2 days',cost:'₱6,000–10,000',o:'kennel',b:'A strong steel-tube kennel with mesh walls, a latching door and a sloped roof. Built to last outdoors for years.',
+tools:['Welding machine (stick or MIG), helmet, jacket and gloves','Angle grinder with cutting, grinding and flap discs','Magnetic welding squares and clamps','Tape measure, square and soapstone','Drill with metal bits'],
+mats:['1" × 1" square steel tube (about 4 lengths of 6 m for a medium dog)','Welded wire mesh or 10 mm round bar','2 heavy-duty hinges','Slide bolt latch','Roof sheet: corrugated GI or polycarbonate','Tek screws for the roof','Metal primer and enamel paint'],
+steps:[
+['measure','frame','Size it for your dog','A common rule: length about nose-to-tail plus half again, height about 15 cm above the ears when standing. A medium dog often fits 120 × 90 × 100 cm.'],
+['cut','frame','Cut the tubes','Cut 4 long rails, 4 short rails, 4 posts and a middle post for each long side. Label every piece as you go.','Clamp the tube down and wear a face shield. Cutting discs can shatter.'],
+['sand','frame','Deburr every cut','Grind each end flat and smooth so joints sit tight and welds come out clean.'],
+['weld','frame','Tack the frame','Set each side flat on the floor with magnetic squares. Put a small tack weld at each corner, not full welds yet.','Weld in a ventilated area away from anything flammable. Helmet down before you strike.'],
+['measure','frame','Check square, then weld','Measure both diagonals of each side. When they match, it is square. Now finish every joint with full welds.'],
+['weld','mesh','Fit the mesh','Clamp mesh inside each side and stitch-weld it every 10 to 15 cm. Grind off any sharp wire ends.'],
+['hinge','kennel','Hang the door','Build a door frame from the same tube, weld on the hinges, and fit a slide latch high enough that your dog can\'t nose it open.'],
+['screw','kennel','Fix the roof','Slope the roof toward the back so rain runs off. Fix the sheet with tek screws into the top rails.'],
+['paint','kennel','Prime and paint','Wire-brush the welds, wipe clean, then one coat of metal primer and two coats of enamel.','Let the paint cure for at least 2 to 3 days before your dog moves in.'],
+['check','kennel','Final check','Run your hand over every edge and wire end. Anything sharp gets ground smooth.']]},
+{id:'kennel-wood',n:'Dog kennel, no welding',cat:['Wood','Pets'],weld:false,diff:'Easy',time:'1 day',cost:'₱4,000–7,000',o:'wkennel',b:'Wood frame, wire mesh and screws only. Every tool here is a basic hand or cordless tool.',
+tools:['Handsaw or circular saw','Cordless drill/driver','Heavy-duty staple gun','Tape measure, square and pencil','Wire cutters and gloves'],
+mats:['2" × 2" treated lumber (about 10 pieces, 8 ft)','Welded wire mesh, 1" × 1" (1 roll)','2.5" exterior wood screws','Heavy staples or fence U-nails','Carriage bolts with washers','2 hinges and a latch','¾" marine plywood for the floor','Roof sheet','Exterior wood sealer or pet-safe paint'],
+steps:[
+['measure','plank','Size and plan','Length about nose-to-tail plus half again, height about 15 cm above standing ear height. Write a cut list before you saw anything.'],
+['cut','plank','Cut the lumber','Cut all posts and rails to your list. Cut matching pieces together so they come out exactly the same.'],
+['screw','wframe','Build four wall frames','Lay each wall out flat. Pre-drill, then join with two screws per joint. Add a middle rail on the long walls for stiffness.'],
+['screw','wframe','Staple the mesh','Stretch mesh over each frame and staple every 8 to 10 cm. Fold cut wire ends inward so nothing pokes out.','Wear gloves. Cut mesh ends are sharp.'],
+['bolt','wkennel','Bolt the walls together','Stand the walls up and join each corner with two carriage bolts. Bolts let you take it apart and move it later.'],
+['assemble','wkennel','Add a raised floor','Screw the plywood floor to a frame sitting on bricks or blocks so it stays dry in heavy rain.'],
+['hinge','wkennel','Hang the door','Build a small framed door with mesh, screw on the hinges and fit the latch on the outside.'],
+['screw','wkennel','Fit the roof','Screw on rafters with a slight backward slope, then the roof sheet. Leave a small overhang at the front for shade.'],
+['paint','wkennel','Seal the wood','Brush on two coats of exterior sealer or pet-safe paint. Let it dry completely before use.'],
+['check','wkennel','Final check','Shake each wall: nothing should move. Look for loose staples and sharp wire.']]},
+{id:'grass-cutter',n:'Push grass cutter',cat:['Garden','Metal'],weld:false,diff:'Medium',time:'1 day',cost:'₱1,500–3,000',o:'mower',b:'Turn a string trimmer you already own into a wheeled push mower. Even cutting height and much less strain on your back.',
+tools:['Jigsaw','Drill with wood and metal bits','Wrench set','Tape measure and marker','Safety glasses, ear protection, closed shoes'],
+mats:['String trimmer you already own (electric or gas)','18 mm marine plywood, about 60 × 60 cm','4 wheels with axle bolts','2 U-bolts or pipe clamps for the trimmer shaft','Rubber flap strip for a guard skirt','Steel or PVC pipe for a push handle','Bolts, washers and lock nuts'],
+steps:[
+['measure','deck','Measure the cutting circle','Run the trimmer line out to full length and measure the circle it cuts. Make the deck about 10 cm wider on every side.'],
+['cut','deck','Cut the deck','Cut the plywood to size with a jigsaw and round the corners so they don\'t snag on fences.'],
+['drill','deck','Cut the head opening','Mark where the trimmer head will sit, near the centre. Drill a starter hole and jigsaw an opening so the head hangs below the deck.'],
+['bolt','mower','Mount the wheels','Bolt a wheel at each corner with lock nuts so vibration can\'t loosen them. Aim for the line to spin 4 to 6 cm above the ground.'],
+['bolt','mower','Clamp the trimmer','Set the head through the opening and clamp the shaft to the deck with two U-bolts. It must not wobble or slide.'],
+['screw','mower','Add the guard skirt','Screw a rubber flap strip around the deck edge so stones and debris can\'t fly out sideways.'],
+['assemble','mower','Fit the push handle','Bolt the handle to the back of the deck at waist height, with the trimmer\'s switch within easy reach.'],
+['check','mower','Test run','Clear the lawn of stones and wire first. Start slow, push gently and listen for vibration.','Use nylon line only. Never fit a metal blade to a homemade deck, and never tilt it or reach under it while the motor runs.']]},
+{id:'raised-bed',n:'Raised garden bed',cat:['Wood','Garden'],weld:false,diff:'Easy',time:'Half day',cost:'₱1,500–2,500',o:'bed',b:'A simple 120 × 60 cm planter box for vegetables and herbs. Good soil, and easy on the knees.',
+tools:['Handsaw','Cordless drill/driver','Square and tape measure','Spade or shovel'],
+mats:['4 boards 1" × 8", 120 cm long','4 boards 1" × 8", 60 cm long','4 corner posts 2" × 2", 40 cm long','2" exterior screws','Cardboard or weed cloth','Garden soil and compost'],
+steps:[
+['cut','plank','Cut the boards','Cut four long boards at 120 cm, four short at 60 cm, and four corner posts at 40 cm.'],
+['screw','bed','Build the box','Screw the boards to the corner posts with two screws per board end, stacking two boards high on each side.'],
+['dig','bed','Level the spot','Pick a spot with about 6 hours of sun. Clear the weeds and level the ground so the box sits flat.'],
+['assemble','bed','Line the bottom','Set the box down and lay cardboard or weed cloth inside to stop grass growing through.'],
+['fill','bed','Fill with soil','Fill with about two parts garden soil to one part compost, up to 3 cm below the rim.'],
+['water','bed','Plant and water','Plant seedlings or seeds, then water slowly until the soil is damp all the way down.'],
+['check','bed','Done','Water in the morning, top up with compost each season, and rotate crops every year.']]},
+{id:'rain-barrel',n:'Rain barrel',cat:['Garden'],weld:false,diff:'Easy',time:'2 hours',cost:'₱800–1,500',o:'barrel',b:'Catch roof rainwater in a plastic drum with a tap for the garden. It pays for itself in one rainy season.',
+tools:['Drill with a hole saw (about 22 mm)','Jigsaw','Wrench','Marker'],
+mats:['200 L plastic drum (food-grade)','Hose tap with lock nut','Rubber washers and waterproof sealant','Overflow fitting and short hose','Fine mesh screen for the inlet','Concrete hollow blocks for a stand'],
+steps:[
+['clean','barrel','Clean the drum','Rinse the drum well with soap and water. Use food-grade drums only.'],
+['drill','barrel','Drill the tap hole','Drill a hole about 10 cm above the bottom with the hole saw.'],
+['screw','barrel','Fit the tap','Push the tap through with a rubber washer on each side, add sealant and tighten the lock nut from inside.'],
+['cut','barrel','Cut the inlet','Cut an opening in the top under where the downspout will drop, and cover it with fine mesh.','Screen every opening. Open water breeds mosquitoes within days.'],
+['drill','barrel','Add an overflow','Drill a second hole near the top and fit a hose that carries overflow away from your walls.'],
+['assemble','barrel','Raise it up','Stack hollow blocks on level ground and set the drum on top so a watering can fits under the tap.'],
+['water','barrel','Connect the downspout','Cut the downspout so it drops into the screened inlet. Wait for rain and check for leaks.']]},
+{id:'pallet-bench',n:'Pallet bench',cat:['Wood'],weld:false,diff:'Easy',time:'Half day',cost:'₱500–1,200',o:'bench',b:'A sturdy two-seater bench from two wooden pallets. Made for a porch, garden or garage.',
+tools:['Pry bar and hammer','Handsaw or circular saw','Cordless drill/driver','Sander or sandpaper (80 and 120 grit)'],
+mats:['2 wooden pallets (HT-stamped)','3" exterior wood screws','2" × 4" offcuts for legs','Exterior varnish or paint'],
+steps:[
+['check','pallet','Choose safe pallets','Look for the stamp. "HT" means heat-treated and is fine. Skip any stamped "MB", stained, or smelling of chemicals.'],
+['cut','pallet','Cut seat and back','Cut one pallet in half along its middle block: one part for the seat, one for the backrest.','Pull or cut off any old nails in the saw line first.'],
+['sand','bench','Sand smooth','Sand every surface you will touch with 80 grit, then 120 grit. Round over the edges.'],
+['screw','bench','Join seat and back','Stand the backrest behind the seat and screw through from behind, three screws per block.'],
+['bolt','bench','Fit the legs','Screw 2" × 4" legs at each corner so the seat sits about 45 cm high. Add a diagonal brace if it rocks.'],
+['paint','bench','Seal it','Brush on two coats of exterior varnish or paint and let it dry overnight.'],
+['check','bench','Sit test','Sit at both ends and in the middle. Tighten anything that moves.']]},
+{id:'wall-shelf',n:'Floating wall shelf',cat:['Wood'],weld:false,diff:'Easy',time:'2 hours',cost:'₱400–900',o:'shelf',b:'A clean, bracket-free shelf for books and plants. Hidden steel rods do all the holding.',
+tools:['Drill with masonry and wood bits','Spirit level','Tape measure and pencil','Screwdriver','Sandpaper'],
+mats:['Solid wood board, 2" thick, about 60 × 20 cm','Hidden floating-shelf bracket kit','Wall plugs and screws for your wall type','Wood oil or varnish'],
+steps:[
+['measure','wall','Mark a level line','Hold the bracket against the wall, level it and mark the screw holes.','Check for hidden pipes and wires. Avoid drilling straight above or below sockets and switches.'],
+['drill','wall','Drill the wall','Drill the marked holes with a masonry bit for concrete or hollow block, then tap in wall plugs.'],
+['screw','wall','Fix the bracket','Screw the bracket on tight and check it is still level.'],
+['cut','plank','Cut the board','Cut the board to length and square up the ends.'],
+['drill','plank','Drill the rod holes','Drill holes into the back edge to match the bracket rods, slightly deeper than the rods.'],
+['sand','plank','Sand and finish','Sand smooth, wipe off the dust and apply wood oil or varnish.'],
+['assemble','shelf','Slide it on','Push the board onto the rods until it sits flush against the wall.'],
+['check','shelf','Load it up','Start with lighter things and check that it stays level.']]},
+{id:'compost-bin',n:'Pallet compost bin',cat:['Garden','Wood'],weld:false,diff:'Easy',time:'2 hours',cost:'₱0–500',o:'compost',b:'Four pallets and some wire turn kitchen scraps and leaves into free garden soil.',
+tools:['Drill/driver or pliers','Wire cutters','Gloves'],
+mats:['4 wooden pallets (HT-stamped)','Galvanised tie wire or 3" screws','2 hinges for the front','Kitchen scraps, dry leaves, grass clippings'],
+steps:[
+['check','pallet','Pick a spot','Choose a level, shaded spot on bare soil, close enough to the kitchen that you\'ll actually use it.'],
+['assemble','compost','Stand three sides','Stand three pallets in a U shape with the slats facing in.'],
+['screw','compost','Tie the corners','Join each corner with tie wire at top, middle and bottom, or with screws.'],
+['hinge','compost','Hinged front','Fix the fourth pallet to the front with two hinges so it opens for turning the pile.'],
+['fill','compost','Layer it','Alternate green layers (scraps, fresh grass) with brown layers (dry leaves, cardboard), roughly twice as much brown as green.'],
+['water','compost','Keep it damp','Keep the pile as damp as a wrung-out sponge and turn it every week or two. Expect compost in about 2 to 3 months.']]}
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+
+/* --- icons --- */
+const I={
+logo:`<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--acc)"/><path d="M9 23L18 14" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M15 9h8v6" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+search:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+back:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+close:`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+arr:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+tick:`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.2l3 3L11.5 4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+warn:`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5L18.5 17h-17z" fill="currentColor"/><path d="M10 8v4.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.8" r="1.2" fill="#fff"/></svg>`
+};
+
+/* --- views --- */
+const ui={f:'All',q:''};
+const F=['All','Metal','Wood','Pets','Garden','No welding'];
+const match=p=>(ui.f==='All'||(ui.f==='No welding'?!p.weld:p.cat.includes(ui.f)))&&(p.n+' '+p.b+' '+p.cat.join(' ')).toLowerCase().includes(ui.q.trim().toLowerCase());
+const card=(p,i)=>`<button class="card" data-go="p-${p.id}" style="--i:${i}"><div class="th">${scene(p.o)}</div><div class="cb"><h3>${p.n}</h3><div class="meta"><span>${p.diff}</span><span>${p.time}</span><span>${p.cost}</span></div><div class="badges">${p.weld?'<span class="badge w">Welding</span>':'<span class="badge">No welding</span>'}${p.cat.map(c=>`<span class="badge">${c}</span>`).join('')}</div></div></button>`;
+const drawGrid=()=>{const g=document.getElementById('grid');const l=P.filter(match);g.innerHTML=l.length?l.map(card).join(''):`<p class="empty">No builds match that yet. Try “drum”, “wood” or “garden”.</p>`;document.getElementById('chips').innerHTML=F.map(f=>`<button class="chip${f===ui.f?' on':''}" data-f="${f}">${f}</button>`).join('');calm()};
+function home(){
+const c=P.find(p=>S.pos[p.id]>0&&!S.done[p.id]);
+app.innerHTML=`<header class="top"><div class="logo">${I.logo}Buildbook</div></header>
+<h1>What are we building today?</h1>
+<div class="search">${I.search}<input id="q" type="search" placeholder="Search grills, kennels, shelves…" autocomplete="off" value="${ui.q.replace(/"/g,'&quot;')}" aria-label="Search builds"></div>
+<div class="chips" id="chips" role="toolbar" aria-label="Filter"></div>
+${c?`<button class="cont" data-go="s-${c.id}"><span class="mini">${scene(c.o)}</span><span><b>Continue: ${c.n}</b><small>Step ${S.pos[c.id]+1} of ${c.steps.length}</small></span><span class="arr">${I.arr}</span></button>`:''}
+<div class="grid" id="grid"></div>
+<p class="note">Costs are rough Philippine hardware-store estimates. Check local prices before you buy.</p>`;
+document.getElementById('q').addEventListener('input',e=>{ui.q=e.target.value;drawGrid()});
+drawGrid()}
+const ck=(k,t)=>`<li class="ck${S.t[k]?' on':''}" data-ck="${k}" role="checkbox" aria-checked="${!!S.t[k]}" tabindex="0"><span class="box">${I.tick}</span><span class="lbl">${t}</span></li>`;
+const cnt=(id,pre,n)=>{let c=0;for(let i=0;i<n;i++)if(S.t[`${id}:${pre}${i}`])c++;return `<span class="cnt">${c}/${n} ready</span>`};
+function over(p){
+const pos=S.pos[p.id]||0,dn=S.done[p.id];
+app.innerHTML=`<div class="bar"><button class="ib" data-go="home" aria-label="Back to all builds">${I.back}</button><b>${p.n}</b></div>
+<div class="ov"><div class="hero">${scene(p.o,'float')}</div><div>
+<h1 class="pt">${p.n}</h1><p class="lead">${p.b}</p>
+<div class="stats"><div class="stat"><b>${p.diff}</b><span>Difficulty</span></div><div class="stat"><b>${p.time}</b><span>Time</span></div><div class="stat"><b>${p.cost}</b><span>Est. cost</span></div><div class="stat"><b>${p.weld?'Needed':'Not needed'}</b><span>Welding</span></div></div>
+<button class="go" data-go="s-${p.id}" ${dn&&!pos?'data-reset="1"':''}>${pos>0?`Continue at step ${pos+1}`:dn?'Build it again':'Start building'} ${I.arr}</button>
+<h2 id="tl">Tools${cnt(p.id,'t',p.tools.length)}</h2><ul class="list">${p.tools.map((t,i)=>ck(`${p.id}:t${i}`,t)).join('')}</ul>
+<h2 id="ml">Materials${cnt(p.id,'m',p.mats.length)}</h2><ul class="list">${p.mats.map((t,i)=>ck(`${p.id}:m${i}`,t)).join('')}</ul>
+<h2>${p.steps.length} steps</h2><ol class="list pre">${p.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s[2]}</span><span class="an">${L[s[0]]}</span></li>`).join('')}</ol>
+</div></div>`;calm()}
+function steps(p,dir=0){
+const N=p.steps.length,i=Math.min(S.pos[p.id]||0,N-1),[a,o,t,d,tip]=p.steps[i],last=i===N-1;
+app.innerHTML=`<div class="pl"><div class="bar"><button class="ib" data-go="p-${p.id}" aria-label="Close steps">${I.close}</button><div class="bt"><b>${p.n}</b><small>Step ${i+1} of ${N}</small></div></div>
+<div class="prog">${p.steps.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('')}</div>
+<div class="sc"><div class="stage${dir?' enter':''}" style="--dir:${dir*28}px">${scene(o,a)}<div class="tag"><i></i>${L[a]}</div></div>
+<div class="txt${dir?' enter':''}" style="--dir:${dir*28}px"><h2>${t}</h2><p>${d}</p>${tip?`<div class="tip">${I.warn}<span><b>Safety.</b> ${tip}</span></div>`:''}</div></div>
+<div class="nav"><button class="prev" data-step="-1" ${i?'':'disabled'} aria-label="Previous step">${I.back}</button><button class="next${last?' fin':''}" data-step="1">${last?'Finish build':'Next step'} ${I.arr}</button></div>
+${i===0?'<p class="hint">Swipe or use arrow keys to move between steps</p>':''}</div>`;calm()}
+function done(p){
+const cols=['#ff5b14','#f5c242','#1fa463','#2f80d9','#a9b2bc'];let cf='';
+if(!RM)for(let i=0;i<34;i++)cf+=`<span class="conf" style="left:${(i*37)%100}%;background:${cols[i%5]};animation-delay:${(i%9)*.09}s;animation-duration:${2.2+(i%5)*.3}s"></span>`;
+app.innerHTML=`<div class="bar"><button class="ib" data-go="home" aria-label="Back to all builds">${I.back}</button></div><div class="done">${cf}<div class="hero">${scene(p.o,'check')}</div><h1>Nice build!</h1><p>Your ${p.n.toLowerCase()} is done. Give it one last look over before its first real use.</p><button class="go" data-go="home">Find the next build ${I.arr}</button><button class="ghost" data-go="p-${p.id}">Back to ${p.n}</button></div>`;calm()}
+
+function calm(){if(!RM)return;document.querySelectorAll('svg').forEach(s=>{try{s.setCurrentTime(1.3);s.pauseAnimations()}catch(e){}})}
+function render(dir){
+const h=location.hash.slice(1),id=h.slice(2),p=byId[id];
+if(h.startsWith('p-')&&p)over(p);
+else if(h.startsWith('s-')&&p)steps(p,dir||0);
+else if(h.startsWith('d-')&&p)done(p);
+else home();
+if(!dir)scrollTo(0,0)}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+const move=d=>{const id=location.hash.slice(3),p=byId[id];if(!p||!location.hash.startsWith('#s-'))return;const i=S.pos[id]||0,N=p.steps.length;
+if(d>0&&i===N-1){S.done[id]=1;S.pos[id]=0;save();go('d-'+id);return}
+const n=Math.max(0,Math.min(N-1,i+d));if(n===i)return;S.pos[id]=n;save();steps(p,d);scrollTo({top:0,behavior:RM?'auto':'smooth'})};
+const tog=el=>{const k=el.dataset.ck;S.t[k]=!S.t[k];if(!S.t[k])delete S.t[k];save();el.classList.toggle('on',!!S.t[k]);el.setAttribute('aria-checked',!!S.t[k]);const p=byId[k.split(':')[0]];if(p){const t=document.getElementById('tl'),m=document.getElementById('ml');t.innerHTML='Tools'+cnt(p.id,'t',p.tools.length);m.innerHTML='Materials'+cnt(p.id,'m',p.mats.length)}};
+app.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-ck],[data-step],[data-f]');if(!t)return;
+if(t.dataset.f){ui.f=t.dataset.f;drawGrid();return}
+if(t.dataset.ck){tog(t);return}
+if(t.dataset.step){move(+t.dataset.step);return}
+if(t.dataset.go){if(t.dataset.reset){const id=t.dataset.go.slice(2);S.pos[id]=0;delete S.done[id];save()}go(t.dataset.go)}});
+app.addEventListener('keydown',e=>{const t=e.target.closest('[data-ck]');if(t&&(e.key===' '||e.key==='Enter')){e.preventDefault();tog(t)}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+let sx=0,sy=0;
+app.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+app.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1)},{passive:true});
+addEventListener('hashchange',()=>render());
+/* hooks for the Android app shell */
+window.bbBack=()=>{const h=location.hash.slice(1);if(h.startsWith('s-')){go('p-'+h.slice(2));return true}if(h.startsWith('p-')||h.startsWith('d-')){go('home');return true}return false};
+window.bbUpdateReady=()=>{if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML='<span>A new version of Buildbook is ready</span><button type="button">Refresh</button>';d.querySelector('button').onclick=()=>{try{BuildbookApp.reload()}catch(e){location.reload()}};document.body.appendChild(d)};
+render();
+}
+</script>
+</body>
+</html>
